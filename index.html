@@ -1,0 +1,420 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Página de verificação.">
+  <title>Verificar</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+  <!-- =========================================================
+       Google Ads (gtag.js) — carregado de forma ASSÍNCRONA.
+       Substitua AW-CONVERSION_ID pelo seu ID de conversão
+       e AW-CONVERSION_ID/LABEL pelo par correto do evento.
+       ========================================================= -->
+  <script async="" src="https://www.googletagmanager.com/gtag/js?id=AW-CONVERSION_ID"></script>
+  <script>
+    // Inicialização padrão do gtag. Fica seguro mesmo se o script
+    // async acima ainda não tiver carregado — o dataLayer acumula
+    // as chamadas e são processadas quando a lib chegar.
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'AW-CONVERSION_ID');
+  </script>
+
+  <style>
+    /* -------- Design tokens -------- */
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-active: #1e40af;
+      --widget-bg: #f9f9f9;
+      --widget-border: #d3d3d3;
+      --widget-border-hover: #9ca3af;
+      --checkbox-border: #c1c1c1;
+      --checkbox-bg: #ffffff;
+      --ring: rgba(37, 99, 235, 0.35);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.25);
+      --shadow-md: 0 8px 20px -8px rgba(15, 23, 42, 0.2);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --radius: 16px;
+      --radius-sm: 6px;
+      --transition: 200ms cubic-bezier(.4,0,.2,1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid #e2e8f0;
+      animation: fadeIn 400ms ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .icon-header {
+      width: 48px;
+      height: 48px;
+      background: var(--primary);
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .icon-header svg {
+      width: 24px;
+      height: 24px;
+      color: #fff;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 28px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    /* -------- Widget CAPTCHA -------- */
+    .captcha-widget {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      background: var(--widget-bg);
+      border: 1px solid var(--widget-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      text-align: left;
+    }
+    .captcha-widget:hover:not([aria-disabled="true"]) {
+      border-color: var(--widget-border-hover);
+    }
+    .captcha-widget:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px var(--ring), var(--shadow-sm);
+    }
+    .captcha-widget[aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .widget-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .checkbox {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--checkbox-bg);
+      border: 2px solid var(--checkbox-border);
+      border-radius: 4px;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+    .captcha-widget:hover:not([aria-disabled="true"]) .checkbox {
+      border-color: var(--widget-border-hover);
+    }
+    .checkbox svg {
+      width: 16px;
+      height: 16px;
+      color: var(--primary);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity var(--transition), transform var(--transition);
+    }
+    .checkbox.is-checked {
+      border-color: var(--primary);
+      background-color: rgba(37, 99, 235, 0.08);
+    }
+    .checkbox.is-checked svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .spinner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(37, 99, 235, 0.25);
+      border-top-color: var(--primary);
+      animation: spin 700ms linear infinite;
+      display: none;
+    }
+    .is-loading .spinner { display: inline-block; }
+    .is-loading .checkbox svg { display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .widget-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #374151;
+      user-select: none;
+      line-height: 1.25;
+    }
+
+    .widget-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+    .widget-brand svg {
+      width: 26px;
+      height: 26px;
+      color: var(--primary);
+    }
+    .widget-brand span {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .privacy-links {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .privacy-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .privacy-links a:hover { text-decoration: underline; }
+    .privacy-links .divider { color: #cbd5e1; }
+
+    .hint {
+      margin-top: 20px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" aria-labelledby="titulo">
+      <div class="icon-header" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z"></path>
+        </svg>
+      </div>
+
+      <h1 id="titulo">Verificação de segurança</h1>
+      <p class="subtitle">Por favor, confirme abaixo para continuar. Você será redirecionado em instantes.</p>
+
+      <!-- Widget de verificação estilo CAPTCHA -->
+      <div id="widget-verificar" class="captcha-widget" role="button" tabindex="0" aria-label="Verificar e continuar (Não sou um robô)" aria-busy="false">
+        <div class="widget-left">
+          <div class="checkbox" id="checkbox" aria-hidden="true">
+            <div class="spinner" aria-hidden="true"></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span class="widget-label" id="widget-label">Não sou um robô</span>
+        </div>
+
+        <div class="widget-brand" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z"></path>
+          </svg>
+          <span>Verify</span>
+        </div>
+      </div>
+
+      <div class="privacy-links">
+        <a href="#">Privacidade</a>
+        <span class="divider">|</span>
+        <a href="#">Termos</a>
+      </div>
+
+      <p class="hint">Ao continuar, você concorda em ser redirecionado ao site de destino.</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ========= CONFIGURAÇÃO =========
+      // URL de destino final (ajuste conforme necessário).
+      var DESTINO_BASE = 'https://noticias-atualsp.click/concursopm.org';
+
+      // Parâmetros padrão que serão adicionados/mesclados na URL final.
+      var PARAMS_PADRAO = {
+        source: 'google',
+        medium: 'cpc'
+      };
+
+      // Identificador do evento de conversão do Google Ads.
+      // Ex.: 'AW-CONVERSION_ID/AbC-D_efGhIjKlMnOp'
+      var CONVERSION_SEND_TO = 'AW-CONVERSION_ID/CONVERSION_LABEL';
+
+      // Atraso antes do redirecionamento (ms).
+      var DELAY_MS = 2500;
+      // =================================
+
+      var widget = document.getElementById('widget-verificar');
+      var checkbox = document.getElementById('checkbox');
+      var label = document.getElementById('widget-label');
+      var jaVerificando = false;
+      var jaRedirecionou = false;
+
+      /**
+       * Constrói a URL final preservando parâmetros já presentes
+       * na página atual e mesclando com os PARAMS_PADRAO.
+       */
+      function montarUrlDestino() {
+        var atual = new URLSearchParams(window.location.search);
+        var destino = new URL(DESTINO_BASE);
+
+        // Primeiro: parâmetros existentes na página (vindos do anúncio).
+        atual.forEach(function (value, key) {
+          destino.searchParams.set(key, value);
+        });
+
+        // Depois: parâmetros padrão só entram se ainda não existirem,
+        // para não sobrescrever o que veio do anúncio (ex.: utm_source).
+        Object.keys(PARAMS_PADRAO).forEach(function (key) {
+          if (!destino.searchParams.has(key)) {
+            destino.searchParams.set(key, PARAMS_PADRAO[key]);
+          }
+        });
+
+        return destino.toString();
+      }
+
+      /**
+       * Executa o redirecionamento. Definido separadamente para poder
+       * ser chamado tanto pelo callback do gtag quanto pelo setTimeout
+       * de segurança (garantindo que o usuário sempre sai da página).
+       */
+      function redirecionar() {
+        if (jaRedirecionou) return;
+        jaRedirecionou = true;
+        window.location.href = montarUrlDestino();
+      }
+
+      /**
+       * Dispara o evento de conversão do Google Ads.
+       * Se a gtag não estiver disponível, apenas registra o erro
+       * — o redirecionamento acontecerá pelo setTimeout independente.
+       */
+      function dispararConversao() {
+        try {
+          if (typeof window.gtag !== 'function') {
+            throw new Error('gtag não disponível (bloqueado ou não carregado).');
+          }
+          window.gtag('event', 'conversion', {
+            send_to: CONVERSION_SEND_TO,
+            event_callback: function () {
+              // Callback pode chegar antes do timeout — tudo bem.
+              redirecionar();
+            }
+          });
+        } catch (err) {
+          // Log para diagnóstico; usuário ainda será redirecionado.
+          console.error('[Conversão Google Ads] Falha ao disparar:', err);
+        }
+      }
+
+      /**
+       * Ativa o estado de verificação no widget.
+       */
+      function iniciarVerificacao() {
+        if (jaVerificando) return;
+        jaVerificando = true;
+
+        widget.setAttribute('aria-busy', 'true');
+        widget.setAttribute('aria-disabled', 'true');
+        checkbox.classList.add('is-loading');
+        label.textContent = 'Verificando...';
+
+        // Dispara conversão imediatamente
+        dispararConversao();
+
+        // Garante o redirecionamento independentemente do sucesso do evento
+        window.setTimeout(redirecionar, DELAY_MS);
+      }
+
+      // Handler de clique
+      widget.addEventListener('click', function () {
+        if (jaVerificando) return;
+        iniciarVerificacao();
+      });
+
+      // Acessibilidade: acionar por Enter/Espaço quando o widget tem foco.
+      widget.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && !jaVerificando) {
+          e.preventDefault();
+          iniciarVerificacao();
+        }
+      });
+    })();
+  </script>
+  <script src="js/tracker-client.js"></script>
+
+
+</body></html>
